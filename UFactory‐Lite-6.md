@@ -1,6 +1,3 @@
-### Página: `UFactory-Lite 6`
-
-```markdown
 # Control del Robot UFactory Lite 6
 
 El control del manipulador se realiza mediante una arquitectura cliente-servidor donde MATLAB calcula las poses cartesianas $(X, Y, Z, \text{Roll}, \text{Pitch}, \text{Yaw})$ y la Raspberry Pi ejecuta las trayectorias sobre el brazo robótico.
