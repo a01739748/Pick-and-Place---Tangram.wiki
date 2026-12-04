@@ -1,19 +1,23 @@
-# Tangram Robot — Documentación de Hardware, Control y Telemetría
+# Tangram Robot — Documentación Técnica
 
-Bienvenido a la documentación técnica del subsistema embebido, control robótico y comunicaciones del proyecto **Tangram Robot**.
+Documentación de la arquitectura de hardware, despliegue embebido en Raspberry Pi, control del manipulador UFactory Lite 6 y telemetría en ThingSpeak para el armado automatizado de Tangram.
 
-## Arquitectura General del Sistema
+## Arquitectura del Sistema
 
-El proyecto integra visión artificial en **MATLAB** desplegada sobre **Raspberry Pi**, control cinemático de un manipulador robótico y sincronización de coordenadas en la nube mediante **ThingSpeak**.
+El sistema opera en tres capas conectadas sobre la subred `RED_Tangram` (`192.168.50.0/24`):
 
-### Índice de Módulos Documentados
+1. **Adquisición y Visión (`matlab/`):** Captura de escena mediante cámara web USB, detección de contornos/vértices y emparejamiento geométrico con las casillas del tablero (`armar_tangram.m`, `probar_deteccion.m`).
+2. **Nodo Embebido y Actuación (`raspberry/`):** Ejecución en Raspberry Pi 5 (`192.168.50.1`) y control cinemático por Ethernet del robot UFactory Lite 6 (`192.168.1.157`).
+3. **Telemetría (`RegistroThingSpeak.m`):** Publicación asíncrona de coordenadas y etapas de movimiento en la nube de ThingSpeak.
 
-1. **[ Despliegue Autónomo en Raspberry Pi (100% MATLAB)](Despliegue-Raspberry-MATLAB)** — Configuración de cámara web, captura embebida y compilación/despliegue autónomo desde MATLAB.
-2. **[ Control del Manipulador Robótico](Control-del-Robot)** — Arquitectura cliente-servidor, comunicación SSH/Socket y ejecución de rutinas *Pick & Place*.
-3. **[ Comunicación y Telemetría con ThingSpeak](Comunicacion-ThingSpeak)** — Estructura del canal IoT, envío de poses $(X, Y, \theta)$ y lectura remota desde PC.
+## Módulos Documentados
 
-## Estructura del Código Fuente Relacionado
+* [Raspberry](Raspberry) — Configuración de cámara, red y despliegue autónomo desde MATLAB.
+* [UFactory-Lite 6](UFactory-Lite-6) — Comunicación SSH/HTTP, parámetros de movimiento y secuencia *Pick & Place*.
+* [Thing Speak](Thing-Speak) — Estructura del canal IoT y envío de poses cartesianas.
 
-* `matlab/` — Scripts de conexión con hardware (`raspi`), gestión de cámara (`abrirCamara.m`, `CamaraManager.m`), compilación (`compilar_tangram.m`), cliente del robot (`RobotRemoto.m`) y módulos de ThingSpeak (`RegistroThingSpeak.m`, `leer_thingspeak.m`).
-* `raspberry/` — Demonios de control (`servidor_robot.py`, `comando_robot.py`), servicios `systemd` y scripts de red (`configurar_red_RED_Tangram.sh`).
-* `fotos/` — Evidencias de calibración, pruebas de compilación (`reporte_prueba_compilado.txt`) y resultados de armado.
+## Organización del Repositorio
+
+* `matlab/`: Scripts de calibración (`calibrar_con_tablero.m`), detección (`detectarPiezas.m`), planificación (`planificarTangram.m`), control remoto (`RobotRemoto.m`), compilación (`compilar_tangram.m`) y envío a ThingSpeak (`RegistroThingSpeak.m`).
+* `raspberry/`: Servidores en Python (`servidor_robot.py`, `servidor_camara.py`, `comando_robot.py`), unidades `systemd` y scripts de configuración de red.
+* `fotos/`: Registros de calibración, diagnósticos de detección y resultados de armado.
