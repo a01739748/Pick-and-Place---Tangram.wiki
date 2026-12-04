@@ -8,9 +8,9 @@ El proyecto integra visión artificial en **MATLAB** desplegada sobre **Raspberr
 
 ### Índice de Módulos Documentados
 
-1. **[1. Despliegue Autónomo en Raspberry Pi (100% MATLAB)](Despliegue-Raspberry-MATLAB)** — Configuración de cámara web, captura embebida y compilación/despliegue autónomo desde MATLAB.
-2. **[2. Control del Manipulador Robótico](Control-del-Robot)** — Arquitectura cliente-servidor, comunicación SSH/Socket y ejecución de rutinas *Pick & Place*.
-3. **[3. Comunicación y Telemetría con ThingSpeak](Comunicacion-ThingSpeak)** — Estructura del canal IoT, envío de poses $(X, Y, \theta)$ y lectura remota desde PC.
+1. **[ Despliegue Autónomo en Raspberry Pi (100% MATLAB)](Despliegue-Raspberry-MATLAB)** — Configuración de cámara web, captura embebida y compilación/despliegue autónomo desde MATLAB.
+2. **[ Control del Manipulador Robótico](Control-del-Robot)** — Arquitectura cliente-servidor, comunicación SSH/Socket y ejecución de rutinas *Pick & Place*.
+3. **[ Comunicación y Telemetría con ThingSpeak](Comunicacion-ThingSpeak)** — Estructura del canal IoT, envío de poses $(X, Y, \theta)$ y lectura remota desde PC.
 
 ## Estructura del Código Fuente Relacionado
 
