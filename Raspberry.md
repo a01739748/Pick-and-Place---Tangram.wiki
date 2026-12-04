@@ -1,28 +1,27 @@
-# 1. Despliegue Autónomo en Raspberry Pi (100% MATLAB)
+# Despliegue Autónomo en Raspberry Pi
 
-Este módulo cubre la adquisición de imágenes mediante cámara web USB conectada a la Raspberry Pi y la ejecución autónoma del algoritmo compilado directamente desde MATLAB sin requerir una sesión activa en la PC.
+Configuración de la Raspberry Pi 5 para la adquisición de imagen mediante cámara web USB y ejecución autónoma del código generado desde MATLAB.
 
-## Requisitos de Software y Hardware
+## Hardware y Red
 
-* **Hardware:** Raspberry Pi [Modelo, ej. 4B], cámara web USB [Modelo/Resolución] conectada al puerto USB, fuente de alimentación dedicada y enlace Ethernet/Wi-Fi.
-* **Toolboxes de MATLAB (PC de desarrollo):**
-  * *MATLAB Support Package for Raspberry Pi Hardware*
-  * *MATLAB Coder* / *Computer Vision Toolbox* / *Image Processing Toolbox*
+* **Placa:** Raspberry Pi 5 (`rpi5-A01413199.local` / `192.168.50.1`, usuario `a01413199`).
+* **Interfaz de cámara:** Cámara web USB conectada directamente a la Raspberry Pi.
+* **Toolboxes requeridos en MATLAB:** *MATLAB Support Package for Raspberry Pi Hardware*, *MATLAB Coder*, *Image Processing Toolbox* y *Computer Vision Toolbox*.
 
-## Archivos Involucrados
+## Archivos Principales
 
-| Archivo | Función |
+| Archivo | Descripción |
 | :--- | :--- |
-| `matlab/abrirCamara.m` | Inicializa el objeto de conexión `raspi` y configura la interfaz `webcam` con la resolución calibrada. |
-| `matlab/CamaraManager.m` | Gestiona el ciclo de captura, reconexión y entrega de fotogramas limpios al pipeline de visión. |
-| `matlab/tomarFotoRaspberry.m` | Rutina dedicada a la captura directa desde el sensor conectado a la Raspberry Pi. |
-| `matlab/compilar_tangram.m` | Script maestro de generación de código (`codegen` / `deploy`) que compila la función principal en un ejecutable nativo Linux ARM dentro de la Raspberry Pi. |
-| `fotos/reporte_prueba_compilado.txt` | Bitácora de verificación del binario compilado corriendo de forma autónoma. |
+| `matlab/abrirCamara.m` | Inicializa el enlace con el hardware y configura la captura de video. |
+| `matlab/CamaraManager.m` | Administra la lectura de fotogramas y descarta cuadros antiguos del búfer. |
+| `matlab/tomarFotoRaspberry.m` | Obtiene la captura de la escena desde el nodo remoto. |
+| `matlab/compilar_tangram.m` | Configura y ejecuta el despliegue (`deploy` / `codegen`) hacia la arquitectura ARM de la Raspberry Pi. |
+| `raspberry/configurar_red_RED_Tangram.sh` | Configura la interfaz de red estática entre la estación de trabajo y la placa. |
 
-## Procedimiento de Despliegue (Deploy desde MATLAB)
+## Proceso de Despliegue
 
-1. **Configuración de Red:** Ejecutar `raspberry/configurar_red_RED_Tangram.sh` para asegurar una IP fija entre la estación de trabajo y la Raspberry Pi.
-2. **Validación de Hardware:** Desde la consola de MATLAB, verificar el enlace con la placa y la cámara:
+1. **Configuración de enlace:** Verificar conectividad en la subred `RED_Tangram` (`192.168.50.1`) y validar la acceso mediante llave SSH (`%USERPROFILE%\.ssh\tangram_pi`).
+2. **Conexión desde MATLAB:**
    ```matlab
-   r = raspi('[IP_RASPBERRY]', 'pi', '[CONTRASEÑA]');
+   r = raspi('192.168.50.1', 'a01413199', '<password>');
    cam = webcam(r, 1);
