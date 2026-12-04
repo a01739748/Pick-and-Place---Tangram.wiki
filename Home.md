@@ -1,3 +1,7 @@
+# Equipo - Miembros
+Christopher Franz Garcia Rodriguez - A01413199
+Paola Garcia Llaguno Nava - A01739748
+Levi Azrael Pasaflores Retana - A01425971
 # Tangram Robot — Documentación Técnica
 
 Documentación de la arquitectura de hardware, despliegue embebido en Raspberry Pi, control del manipulador UFactory Lite 6 y telemetría en ThingSpeak para el armado automatizado de Tangram.
