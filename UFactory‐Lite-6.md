@@ -1,29 +1,33 @@
-### Página 3: `Control-del-Robot` (Criterio 2 — 20 pts)
-*(Haz clic en "New Page" y ponle de título `Control-del-Robot`).*
+### Página: `UFactory-Lite 6`
 
 ```markdown
-# 2. Control del Manipulador Robótico
+# Control del Robot UFactory Lite 6
 
-El sistema de actuación traduce las poses cartesianas calculadas por visión artificial $(X, Y, \theta)$ en movimientos físicos de recogida (*pick*), rotación y colocación (*place*) de cada pieza sobre el tablero.
+El control del manipulador se realiza mediante una arquitectura cliente-servidor donde MATLAB calcula las poses cartesianas $(X, Y, Z, \text{Roll}, \text{Pitch}, \text{Yaw})$ y la Raspberry Pi ejecuta las trayectorias sobre el brazo robótico.
 
-## Arquitectura de Control
+## Parámetros de Operación (`configTangram.m`)
 
-Se emplea una arquitectura modular desacoplada donde la capa de alto nivel envía objetivos cartesianos y el controlador de bajo nivel en Python ejecuta la cinemática y el accionamiento del efector final (ventosa/gripper):
+* **Dirección IP del robot:** `192.168.1.157` (conectado por Ethernet a la Raspberry Pi).
+* **Protocolo de enlace:** SSH (`192.168.50.1`) con respaldo REST HTTP en `http://192.168.50.1:8081`.
+* **Pose de captura (`POSE_FOTO`):** `[150, 0, 200, 180, 0, 0]` mm / grados (fuera del campo de visión de la cámara).
+* **Alturas de trabajo:** `Z_AGARRE = 86 mm`, `Z_PLACE = 90 mm`, `Z_SEGURA = 200 mm`.
+* **Velocidades:** Traslado horizontal `80 mm/s`, descenso/ascenso vertical `20 mm/s`.
+* **Límites de seguridad en espacio de trabajo:** $X \in [100, 400]\text{ mm}$, $Y \in [-300, 300]\text{ mm}$.
 
-* **Controlador de Bajo Nivel (Raspberry Pi - Python):**
-  * `raspberry/servidor_robot.py`: Servidor permanente que escucha comandos de movimiento y gestiona la seguridad y límites de trabajo del robot.
-  * `raspberry/comando_robot.py`: Módulo ejecutable que recibe coordenadas específicas `(x, y, angulo)` y ejecuta la secuencia de aproximación, sujeción, traslado y liberación.
-  * `raspberry/prueba_movimiento.py`: Script de calibración de ejes, punto *Home* y verificación de repetibilidad mecánica.
-  * `raspberry/servidor-robot-tangram.service`: Servicio `systemd` que arranca el controlador automáticamente al encender la Raspberry Pi.
-* **Interfaz de Comando Remoto (PC - MATLAB):**
-  * `matlab/RobotRemoto.m`: Clase orientada a objetos en MATLAB que gestiona la sesión remota y despacha las trayectorias planificadas hacia el robot.
-  * `matlab/probar_robot_ssh.m`: Script de diagnóstico para validar latencia y respuesta de comandos vía SSH.
+## Archivos de Control
 
-## Flujo de Ejecución de una Maniobra
+| Archivo | Ubicación | Función |
+| :--- | :--- | :--- |
+| `RobotRemoto.m` | `matlab/` | Clase cliente que gestiona la sesión remota, valida límites y envía comandos `pickAndPlace` y `mover`. |
+| `probar_robot_ssh.m` | `matlab/` | Prueba unitaria de conectividad SSH y tiempos de respuesta. |
+| `servidor_robot.py` | `raspberry/` | Servicio residente que recibe instrucciones y controla el SDK del UFactory Lite 6. |
+| `comando_robot.py` | `raspberry/` | Intérprete de comandos individuales de posición y accionamiento de pinza. |
+| `servidor-robot-tangram.service` | `raspberry/` | Unidad `systemd` para el arranque automático del controlador en la Raspberry Pi. |
 
-1. El servicio `servidor-robot-tangram.service` permanece activo en segundo plano esperando instrucciones.
-2. Al recibir una terna `(X_mm, Y_mm, Theta_deg)`:
-   * El robot se desplaza a una altura segura $Z_{seguro}$ sobre el centroide de la pieza origen.
-   * Desciende a $Z_{pick}$, activa el efector final y eleva la pieza.
-   * Rota el eje de orientación según $\Delta\theta$ para alinear la pieza con la plantilla objetivo.
-   * Se traslada a la coordenada destino $(X_{dest}, Y_{dest})$, desciende a $Z_{place}$ y libera la pieza.
+## Secuencia de Manipulación
+
+Al ejecutar `armar_tangram.m` con `cfg.MODO_SIMULACION = false`:
+1. Se inicializa el robot (`robot.inicializar()`) y se traslada a `POSE_FOTO` con la pinza abierta.
+2. Por cada pieza válida en la cola de planificación, `revisarLimites()` verifica que las coordenadas de agarre y depósito estén dentro del área permitida.
+3. `robot.pickAndPlace()` desplaza el efector sobre el centroide de la pieza, desciende a `Z_AGARRE` (`86 mm`), cierra la pinza, aplica la rotación `dYaw` y deposita la pieza en `Z_PLACE` (`90 mm`).
+4. En caso de interrupción (`Ctrl+C` o excepción), el manejador `onCleanup` ejecuta `robot.stop()`.
